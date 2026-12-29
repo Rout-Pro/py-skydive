@@ -1,0 +1,2 @@
+-keepattributes *Annotation*
+-keep class com.gyanrout.p.skydive.data.** { *; }

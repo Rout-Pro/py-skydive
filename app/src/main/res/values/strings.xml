@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Py</string>
+    <string name="qs_tile_label">Py Skydive</string>
+    <string name="accessibility_service_label">Py — Skydive Pro Control</string>
+    <string name="accessibility_service_description">Py (Skydive x OpenDots x NVIDIA NOCA) controls your Android screen, hardware toggles, form autofill, Q&amp;A, and multi-app tasks hands-free.</string>
+</resources>

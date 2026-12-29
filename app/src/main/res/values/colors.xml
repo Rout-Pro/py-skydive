@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oai_bg">#0A0A0B</color>
+    <color name="oai_surface">#141416</color>
+    <color name="skydive_sky">#7DD3FC</color>
+    <color name="skydive_navy">#0F172A</color>
+</resources>
