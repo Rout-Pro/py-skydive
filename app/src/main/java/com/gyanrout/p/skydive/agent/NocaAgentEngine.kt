@@ -51,7 +51,7 @@ class NocaAgentEngine(
                 return@launch
             }
 
-            PPreferences.addLog("SESSION", "Goal received -> "$rawGoal"")
+            PPreferences.addLog("SESSION", "Goal received -> \"$rawGoal\"")
             val steps = BixbyRoutinePlanner.parseChainedCommand(rawGoal)
             PPreferences.addLog("CHAIN", "Parsed ${steps.size} execution step(s)")
             try {
