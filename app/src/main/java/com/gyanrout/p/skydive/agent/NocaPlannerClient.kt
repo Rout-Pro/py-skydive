@@ -50,19 +50,14 @@ class NocaPlannerClient {
             {"action":"tap|type|swipe|open_app|flashlight_on|flashlight_off|volume_up|volume_down|back|home|recents|wait|speak|done","x":0,"y":0,"endX":0,"endY":0,"text":"","targetLabel":"","appName":"","thought":"","speakText":""}
         """.trimIndent()
 
-        val uiText = nodes.take(45).joinToString("
-") {
+        val uiText = nodes.take(45).joinToString("\n") {
             "#${it.id} [${it.className}] text='${it.text}' desc='${it.contentDesc}' click=${it.clickable} edit=${it.editable} (${it.centerXNorm},${it.centerYNorm})"
         }
 
         val userParts = buildJsonArray {
             add(buildJsonObject {
                 put("type", JsonPrimitive("text"))
-                put("text", JsonPrimitive("GOAL: $goal
-STEP: $step
-HISTORY: ${history.takeLast(5)}
-UI:
-$uiText"))
+                put("text", JsonPrimitive("GOAL: $goal\nSTEP: $step\nHISTORY: ${history.takeLast(5)}\nUI:\n$uiText"))
             })
             if (!screenshotBase64.isNullOrBlank()) {
                 add(buildJsonObject {

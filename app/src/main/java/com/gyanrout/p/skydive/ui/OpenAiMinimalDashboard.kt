@@ -278,8 +278,7 @@ fun OpenAiMinimalDashboard(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(
                         onClick = {
-                            val dump = logs.joinToString("
-") { "[${it.timestamp}] [${it.stage}] ${it.message}" }
+                            val dump = logs.joinToString("\n") { "[${it.timestamp}] [${it.stage}] ${it.message}" }
                             clipboardManager.setText(AnnotatedString(dump))
                         }
                     ) { Text("Copy", fontSize = 11.sp) }
