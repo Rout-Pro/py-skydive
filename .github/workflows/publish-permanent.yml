@@ -11,12 +11,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Py-Skydive-Android-APK
-          run-id: 52574232992
+          run-id: 52984054139
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish to store release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          cp app-release.apk Py-v3.0.0-arm64.apk
+          gh release upload store Py-v3.0.0-arm64.apk --clobber --repo "$GITHUB_REPOSITORY"
           cp app-release.apk Py-arm64.apk
-          cp app-release.apk Py-v2.0.0-arm64.apk
-          gh release upload store Py-v2.0.0-arm64.apk Py-arm64.apk --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload store Py-arm64.apk --clobber --repo "$GITHUB_REPOSITORY"
+          ls -la *.apk
+          sha256sum Py-v3.0.0-arm64.apk Py-arm64.apk
