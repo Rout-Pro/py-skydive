@@ -6,7 +6,7 @@
     <path android:fillColor="#000000" android:pathData="M0,0h100v100h-100z" />
     <path android:fillColor="#0033CC" android:fillAlpha="0.55" android:pathData="M50,78 A34,20 0 1,0 50,118 A34,20 0 1,0 50,78 Z" />
     <path android:fillColor="#0A1E4A" android:pathData="M50,16 A27,27 0 1,0 50,70 A27,27 0 1,0 50,16 Z" />
-    <path android:fillColor="none" android:strokeColor="#4DD8FF" android:strokeWidth="1.6"
+    <path android:fillColor="#00000000" android:strokeColor="#4DD8FF" android:strokeWidth="1.6"
         android:pathData="M28,36 C38,28 48,44 58,34 C66,27 74,36 72,46 M27,52 C37,44 47,60 58,50 C66,43 73,50 72,58" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round"
         android:pathData="M 38 30 C 37.6 25 43 22.4 46.6 25.4 L 72 45 C 75.6 47.8 73.8 53.4 68.6 53.6 L 58.6 54 C 55 54.2 52.2 55.8 49.8 58.8 L 45.2 64.4 C 42.2 68 36.6 66.2 36.4 61.4 Z">
