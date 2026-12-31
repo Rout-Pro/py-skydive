@@ -1,5 +1,6 @@
 package com.gyanrout.p.skydive.overlay
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
@@ -8,123 +9,144 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowManager
-import com.gyanrout.p.skydive.audio.ChibiSoundEngine
-import com.gyanrout.p.skydive.data.PIslandState
+import android.view.animation.DecelerateInterpolator
+import com.gyanrout.p.skydive.audio.PyChime
 import com.gyanrout.p.skydive.data.PPreferences
+import com.gyanrout.p.skydive.data.PyState
 
+/**
+ * Overlay windows: full-screen non-touchable arrow cursor + Origin Island pill.
+ * No floating orb outside the app (approved flagship preview).
+ */
 object POverlayManager {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var wm: WindowManager? = null
     private var arrowView: SkydiveArrowCursorView? = null
-    private var orbView: OpenDotsOrbView? = null
     private var islandView: OriginIslandCapsuleView? = null
+    private var islandParams: WindowManager.LayoutParams? = null
+    private var widthAnimator: ValueAnimator? = null
 
     var onMicClicked: (() -> Unit)? = null
     var onStopClicked: (() -> Unit)? = null
 
     fun isOverlayAllowed(context: Context): Boolean = Settings.canDrawOverlays(context)
 
+    private fun overlayType(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+        }
+
     fun showOverlays(context: Context) {
         if (!isOverlayAllowed(context)) return
         mainHandler.post {
-            val manager = context.applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val manager = context.applicationContext
+                .getSystemService(Context.WINDOW_SERVICE) as WindowManager
             wm = manager
-            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            } else {
-                @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-            }
+            val density = context.resources.displayMetrics.density
 
             if (arrowView == null) {
                 val av = SkydiveArrowCursorView(context.applicationContext)
-                manager.addView(
-                    av,
-                    WindowManager.LayoutParams(
-                        WindowManager.LayoutParams.MATCH_PARENT,
-                        WindowManager.LayoutParams.MATCH_PARENT,
-                        type,
-                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                        PixelFormat.TRANSLUCENT
+                runCatching {
+                    manager.addView(
+                        av,
+                        WindowManager.LayoutParams(
+                            WindowManager.LayoutParams.MATCH_PARENT,
+                            WindowManager.LayoutParams.MATCH_PARENT,
+                            overlayType(),
+                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                            PixelFormat.TRANSLUCENT
+                        )
                     )
-                )
-                arrowView = av
+                    arrowView = av
+                }
             }
 
-            if (islandView == null && PPreferences.originIslandCapsuleEnabled) {
+            if (islandView == null && PPreferences.islandEnabled) {
                 val iv = OriginIslandCapsuleView(context.applicationContext)
-                val dm = context.resources.displayMetrics
+                iv.onStopClicked = { onStopClicked?.invoke() }
+                iv.onIslandClicked = { resizeIsland() }
                 val params = WindowManager.LayoutParams(
-                    (dm.widthPixels * 0.64f).toInt().coerceIn(500, 740),
-                    (40 * dm.density).toInt(),
-                    type,
+                    iv.desiredWidthPx(),
+                    (40f * density).toInt(),
+                    overlayType(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT
                 ).apply {
                     gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                    y = (10 * dm.density).toInt()
+                    y = (10f * density).toInt()
                 }
-                iv.setOnClickListener { onMicClicked?.invoke() }
-                manager.addView(iv, params)
-                islandView = iv
+                runCatching {
+                    manager.addView(iv, params)
+                    islandView = iv
+                    islandParams = params
+                }
             }
-
-            if (orbView == null) {
-                val dm = context.resources.displayMetrics
-                val size = (72 * dm.density).toInt()
-                val ov = OpenDotsOrbView(context.applicationContext)
-                val params = WindowManager.LayoutParams(
-                    size, size, type,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                    PixelFormat.TRANSLUCENT
-                ).apply {
-                    gravity = Gravity.BOTTOM or Gravity.END
-                    x = (16 * dm.density).toInt()
-                    y = (96 * dm.density).toInt()
-                }
-                ov.setOnClickListener { onMicClicked?.invoke() }
-                ov.setOnLongClickListener {
-                    onStopClicked?.invoke()
-                    hideOverlays()
-                    true
-                }
-                manager.addView(ov, params)
-                ov.playEntrance()
-                orbView = ov
-            }
-
-            PPreferences.setArrowActive(true)
-            ChibiSoundEngine.playSummonChime()
+            PPreferences.setArrowActive(arrowView != null)
         }
     }
 
-    fun moveArrow(x: Float, y: Float, label: String = "Py", durationMs: Long = 380L) {
+    private fun resizeIsland() {
+        val iv = islandView ?: return
+        val params = islandParams ?: return
+        val manager = wm ?: return
+        val target = iv.desiredWidthPx()
+        if (params.width == target) return
+        widthAnimator?.cancel()
+        widthAnimator = ValueAnimator.ofInt(params.width, target).apply {
+            duration = 380L
+            interpolator = DecelerateInterpolator(1.4f)
+            addUpdateListener { anim ->
+                params.width = anim.animatedValue as Int
+                runCatching { manager.updateViewLayout(iv, params) }
+            }
+            start()
+        }
+    }
+
+    fun moveArrow(x: Float, y: Float, label: String = "Py", durationMs: Long = 420L) {
         mainHandler.post { arrowView?.moveTo(x, y, label, durationMs) }
     }
 
     fun pulseTap(label: String = "Tapping") {
         mainHandler.post { arrowView?.playTapPulse(label) }
-        ChibiSoundEngine.playTapPop()
+        PyChime.tapPop()
     }
 
-    fun setOrbSpeaking(speaking: Boolean) {
-        mainHandler.post { orbView?.setSpeaking(speaking) }
+    fun fadeArrow() {
+        mainHandler.post { arrowView?.fadeOut() }
     }
 
-    fun updateOriginIsland(state: PIslandState) {
-        mainHandler.post { islandView?.setIslandState(state) }
+    fun updateOriginIsland(state: PyState, detail: String = "", progress: Float = -1f) {
+        mainHandler.post {
+            val iv = islandView ?: return@post
+            val p = if (progress >= 0f) progress else PPreferences.progress.value
+            iv.setIslandState(state, detail, p)
+            resizeIsland()
+            if (state == PyState.DONE || state == PyState.IDLE) {
+                mainHandler.postDelayed({
+                    iv.setExpanded(false)
+                    resizeIsland()
+                }, 1800L)
+            }
+        }
     }
 
     fun hideOverlays() {
         mainHandler.post {
             val manager = wm ?: return@post
+            widthAnimator?.cancel()
             arrowView?.let { runCatching { manager.removeView(it) } }
-            orbView?.let { it.stopAnimations(); runCatching { manager.removeView(it) } }
             islandView?.let { it.release(); runCatching { manager.removeView(it) } }
-            arrowView = null; orbView = null; islandView = null
+            arrowView = null
+            islandView = null
+            islandParams = null
             PPreferences.setArrowActive(false)
         }
     }

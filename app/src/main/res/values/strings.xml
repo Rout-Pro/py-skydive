@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Py</string>
-    <string name="qs_tile_label">Py Skydive</string>
-    <string name="accessibility_service_label">Py — Skydive Pro Control</string>
-    <string name="accessibility_service_description">Py (Skydive x OpenDots x NVIDIA NOCA) controls your Android screen, hardware toggles, form autofill, Q&amp;A, and multi-app tasks hands-free.</string>
+    <string name="qs_tile_label">Py</string>
+    <string name="accessibility_service_label">Py Screen Control</string>
+    <string name="accessibility_service_description">Py uses this service only when you give a command: it reads the visible screen controls and performs the taps, scrolls and typing you asked for. Py always pauses before payment, OTP, password or delete screens.</string>
 </resources>

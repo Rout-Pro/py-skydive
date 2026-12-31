@@ -1,13 +1,21 @@
-# Py — Skydive × OpenDots Android Pro Edition
+# Py — Flagship
 
-- **Authentic Skydive Cloud + Navy Arrow** Quick Settings tile & animated on-screen cursor
-- **Luminous OpenDots ORB** floating companion with cute anime eyes & breathing/speaking animations
-- **Cute Anime Voice Selector** (*Hana*, *Yuki*, *Miko*, *Jarvis Pro*)
-- **Jarvis Hardware + A-to-Z Screen Control** (Flashlight, Volume, Form Autofill, Screen Q&A, Bixby-style Multi-App Chains)
-- **Free Multi-Provider API Hub** (Gemini Free, OpenRouter Free, NVIDIA NIM Free, Groq)
-- **OpenAI Minimalist Matte UI** + **Vivo Origin Island** dual-mode status capsule
+Pitch-black flagship Android agent by Gyan. Animated glass orb (idle breathing,
+listening ripple, executing pulse), liquid-glass lens dock, glass chat bar,
+Origin Island live pill, rounded-triangle arrow cursor overlay with bezier
+movement, tap ripple and trail.
 
-## Auto-Build APK Without a PC (GitHub Actions)
-1. Upload this project to a GitHub repo.
-2. Open **Actions → Build Py Skydive Android APK → Run workflow**.
-3. Download **`Py-Skydive-Android-APK`** (`app-debug.apk`) on your Vivo phone.
+- Voice (tap-to-listen) and text commands. Py answers with short synthesized
+  chimes only — it never speaks sentences (no TTS).
+- BYOK AI planner: Google Gemini, Groq, OpenRouter. Keys are entered in the
+  app only and stored encrypted with an Android Keystore key. Without a key
+  the planner is honestly NOT CONFIGURED; local commands (open app, back,
+  home, scroll, flashlight, volume) still work.
+- Accessibility screen control: tap, long-press, scroll, type, open app,
+  back, home, recents. Py pauses before payment, OTP, password, PIN and
+  delete screens and hands control back.
+- Wake word: NOT CONFIGURED (no free on-device engine bundled). Tap the orb
+  or the waveform to listen.
+- Permanent signing via CI secrets; the workflow fails hard without them.
+
+Build: GitHub Actions workflow `build-apk.yml` (Gradle on the runner).
