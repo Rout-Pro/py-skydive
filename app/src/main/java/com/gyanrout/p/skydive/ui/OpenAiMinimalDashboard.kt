@@ -207,12 +207,8 @@ fun PyFlagshipScreen(
                     onTap = { islandExpanded = !islandExpanded },
                     onStop = onStop
                 )
-                AnimatedVisibility(
-                    visible = chimeVisible,
-                    enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.85f),
-                    exit = fadeOut(tween(260)) + scaleOut(targetScale = 0.9f),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 18.dp)
-                ) {
+                if (chimeVisible) {
+                  Box(Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 18.dp)) {
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(50))
@@ -222,6 +218,7 @@ fun PyFlagshipScreen(
                     ) {
                         Text(chimeText, color = Color(0xFFBFE4FF), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
+                  }
                 }
             }
 
